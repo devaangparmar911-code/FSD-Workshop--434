@@ -8,12 +8,10 @@ param(
 $repoPath = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $repoPath
 
-Write-Host "🚀 Auto-commit service started for: $repoPath" -ForegroundColor Green
-Write-Host "📝 Checking for changes every $CheckInterval seconds..." -ForegroundColor Cyan
+Write-Host "Auto-commit service started for: $repoPath" -ForegroundColor Green
+Write-Host "Checking for changes every $CheckInterval seconds..." -ForegroundColor Cyan
 Write-Host "Press Ctrl+C to stop" -ForegroundColor Yellow
 Write-Host ""
-
-$lastCommitTime = Get-Date
 
 while ($true) {
     try {
@@ -31,14 +29,12 @@ while ($true) {
             git commit -m $commitMessage -q
             
             if ($LASTEXITCODE -eq 0) {
-                Write-Host "✅ Committed at $timestamp" -ForegroundColor Green
+                Write-Host "Committed at $timestamp" -ForegroundColor Green
                 
                 # Push to remote
-                $pushOutput = git push origin master 2>&1
+                git push origin master
                 if ($LASTEXITCODE -eq 0) {
-                    Write-Host "📤 Pushed successfully" -ForegroundColor Green
-                } else {
-                    Write-Host "⚠️  Push failed: $pushOutput" -ForegroundColor Yellow
+                    Write-Host "Pushed successfully" -ForegroundColor Green
                 }
             }
         }
@@ -46,7 +42,7 @@ while ($true) {
         Start-Sleep -Seconds $CheckInterval
     }
     catch {
-        Write-Host "❌ Error: $_" -ForegroundColor Red
+        Write-Host "Error: $_" -ForegroundColor Red
         Start-Sleep -Seconds $CheckInterval
     }
 }
